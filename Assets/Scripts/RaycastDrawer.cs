@@ -1,3 +1,4 @@
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -11,27 +12,30 @@ public class RaycastDrawer : MonoBehaviour
 
     private Ray _ray;
 
+    public event UnityAction<GameObject> ObjectHit;
+
     private void OnEnable()
     {
-        _inputReader.LeftMouseButtonClicked += OnClick;
+        _inputReader.PrimaryButtonClicked += OnClick;
     }
 
     private void OnDisable()
     {
-        _inputReader.LeftMouseButtonClicked -= OnClick;
+        _inputReader.PrimaryButtonClicked -= OnClick;
     }
 
-    private void OnClick()
+    private void OnClick(Vector3 screenPosition)
     {
-        _ray = _camera.ScreenPointToRay(Input.mousePosition);
-        RaycastHit hit;
+        _ray = _camera.ScreenPointToRay(screenPosition);
 
         Debug.DrawRay(_ray.origin, _ray.direction * _maxDistance, Color.magenta, _duration);
 
-        if (Physics.Raycast(_ray, out hit, Mathf.Infinity, _layerMask) == false)
+        if (Physics.Raycast(_ray, out RaycastHit hit, Mathf.Infinity, _layerMask) == false)
             return;
 
-        if (hit.collider.TryGetComponent<Exploder>(out var exploder))
-            exploder.Explode(hit.point);
+        GameObject obj = hit.collider.gameObject;
+
+        if (obj != null)
+            ObjectHit?.Invoke(obj);
     }
 }

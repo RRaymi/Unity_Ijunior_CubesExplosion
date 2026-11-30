@@ -3,12 +3,13 @@ using UnityEngine.Events;
 
 public class InputReader : MonoBehaviour
 {
-    public event UnityAction LeftMouseButtonClicked;
+    private int _primaryButton = 0;
 
-    // Update is called once per frame
-    void Update()
+    public event UnityAction<Vector3> PrimaryButtonClicked;
+
+    private void Update()
     {
-        if (Input.GetMouseButtonDown(0))
-            LeftMouseButtonClicked?.Invoke();
+        if (Input.GetMouseButtonDown(_primaryButton))
+            PrimaryButtonClicked?.Invoke(Input.mousePosition);
     }
 }
