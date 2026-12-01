@@ -3,7 +3,7 @@ using UnityEngine.Events;
 
 public class Spawner : MonoBehaviour
 {
-   
+
     [SerializeField] private int _minRandomChilds = 2;
     [SerializeField] private int _maxRandomChilds = 6;
     [SerializeField] private int _chanceReduction = 2;
@@ -12,6 +12,7 @@ public class Spawner : MonoBehaviour
     [SerializeField] private RaycastDrawer _raycastDrawer;
 
     public event UnityAction<GameObject, Vector3> ObjectSpawned;
+    public event UnityAction<Vector3> ObjectDestoyedWithoutSpawn;
 
     private void OnEnable()
     {
@@ -47,9 +48,13 @@ public class Spawner : MonoBehaviour
 
                 if (clone.TryGetComponent(out Splittable splittable))
                     splittable.SetChance(splittableParent.Chance / _chanceReduction);
-            
+
                 ObjectSpawned?.Invoke(clone, parent.transform.position);
             }
+        }
+        else
+        {
+            ObjectDestoyedWithoutSpawn?.Invoke(parent.transform.position);
         }
 
         Destroy(parent);
